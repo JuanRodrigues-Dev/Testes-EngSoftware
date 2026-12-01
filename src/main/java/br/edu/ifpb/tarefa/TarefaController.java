@@ -7,8 +7,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/tarefas")
@@ -24,6 +27,24 @@ public class TarefaController {
     @ResponseStatus(HttpStatus.CREATED)
     public Tarefa cadastrar(@RequestBody Tarefa tarefa) {
         return service.cadastrar(tarefa);
+    }
+
+    @GetMapping
+    public List<Tarefa> listarTodas() {
+        return service.listarTodas();
+    }
+
+    @GetMapping("/finalizadas")
+    public List<Tarefa> listarFinalizadas() {
+        return service.listarFinalizadas();
+    }
+
+    @GetMapping("/pesquisar")
+    public List<Tarefa> pesquisar(@RequestParam(required = false) String titulo,
+                                  @RequestParam(required = false) String descricao,
+                                  @RequestParam(required = false) Boolean prioridade,
+                                  @RequestParam(required = false) StatusTarefa status) {
+        return service.pesquisar(titulo, descricao, prioridade, status);
     }
 
     @GetMapping("/{id}")
