@@ -11,6 +11,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -118,5 +119,57 @@ public class TarefaBackendIntegrationTest {
         .then()
                 .statusCode(404)
                 .body("erro", equalTo("Tarefa nao encontrada"));
+    }
+
+    @Test
+    public void deveListarTodasAsTarefasAtravesDaApi() {
+        repository.save(new Tarefa("Tarefa 1", "Primeira"));
+        repository.save(new Tarefa("Tarefa 2", "Segunda"));
+
+        given()
+        .when()
+                .get("/api/tarefas")
+        .then()
+                .statusCode(200)
+                .body("$", hasSize(2));
+    }
+
+    @Test
+    public void deveListarApenasTarefasFinalizadasAtravesDaApi() {
+        repository.save(new Tarefa("Tarefa pendente", "Em andamento"));
+        Tarefa finalizada = new Tarefa("Tarefa concluida", "Pronta");
+        finalizada.finalizar();
+        repository.save(finalizada);
+
+        given()
+        .when()
+                .get("/api/tarefas/finalizadas")
+        .then()
+                .statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].titulo", equalTo("Tarefa concluida"))
+                .body("[0].status", equalTo("FINALIZADA"));
+    }
+
+    @Test
+    public void devePesquisarTarefasPorAtributosAtravesDaApi() {
+        Tarefa t1 = new Tarefa("Estudar Spring", "Testes de integracao");
+        t1.marcarComoPrioridade();
+        repository.save(t1);
+
+        Tarefa t2 = new Tarefa("Estudar Playwright", "Testes E2E");
+        t2.finalizar();
+        repository.save(t2);
+
+        given()
+                .queryParam("titulo", "spring")
+                .queryParam("prioridade", true)
+                .queryParam("status", "PENDENTE")
+        .when()
+                .get("/api/tarefas/pesquisar")
+        .then()
+                .statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].titulo", equalTo("Estudar Spring"));
     }
 }
