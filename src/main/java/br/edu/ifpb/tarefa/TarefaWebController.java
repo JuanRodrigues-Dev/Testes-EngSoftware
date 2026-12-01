@@ -20,6 +20,36 @@ public class TarefaWebController {
     @GetMapping("/")
     public String index(Model model) {
         model.addAttribute("tarefas", service.listarTodas());
+        model.addAttribute("modoAtivo", "todas");
+        return "tarefas";
+    }
+
+    @GetMapping("/tarefas/finalizadas")
+    public String listarFinalizadas(Model model) {
+        model.addAttribute("tarefas", service.listarFinalizadas());
+        model.addAttribute("modoAtivo", "finalizadas");
+        return "tarefas";
+    }
+
+    @GetMapping("/tarefas/pesquisar")
+    public String pesquisar(@RequestParam(required = false) String titulo,
+                            @RequestParam(required = false) String descricao,
+                            @RequestParam(required = false) String prioridade,
+                            @RequestParam(required = false) String status,
+                            Model model) {
+        Boolean prioridadeFiltro = (prioridade != null && !prioridade.isBlank())
+                ? Boolean.valueOf(prioridade)
+                : null;
+        StatusTarefa statusFiltro = (status != null && !status.isBlank())
+                ? StatusTarefa.valueOf(status)
+                : null;
+
+        model.addAttribute("tarefas", service.pesquisar(titulo, descricao, prioridadeFiltro, statusFiltro));
+        model.addAttribute("modoAtivo", "pesquisa");
+        model.addAttribute("tituloFiltro", titulo);
+        model.addAttribute("descricaoFiltro", descricao);
+        model.addAttribute("prioridadeFiltro", prioridade);
+        model.addAttribute("statusFiltro", status);
         return "tarefas";
     }
 
