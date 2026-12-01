@@ -72,4 +72,14 @@ public class Tarefa {
     public void setStatus(StatusTarefa status) {
         this.status = status;
     }
+
+    public void marcarComoPrioridade() {
+        if (this.status == StatusTarefa.CANCELADA) {
+            throw new OperacaoInvalidaException("Nao e possivel assinalar prioridade em tarefa cancelada");
+        }
+        if (this.status == StatusTarefa.FINALIZADA) {
+            throw new OperacaoInvalidaException("Nao e possivel assinalar prioridade em tarefa finalizada");
+        }
+        this.prioridade = true;
+    }
 }

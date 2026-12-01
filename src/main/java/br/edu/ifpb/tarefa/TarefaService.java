@@ -26,6 +26,12 @@ public class TarefaService {
         return repository.save(tarefa);
     }
 
+    public Tarefa assinalarPrioridade(Long id) {
+        Tarefa tarefa = buscarPorId(id);
+        tarefa.marcarComoPrioridade();
+        return repository.save(tarefa);
+    }
+
     public Tarefa buscarPorId(Long id) {
         if (id == null) {
             throw new TarefaInvalidaException("Id da tarefa e obrigatorio");
