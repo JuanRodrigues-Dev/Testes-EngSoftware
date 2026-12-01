@@ -92,4 +92,14 @@ public class Tarefa {
         }
         this.status = StatusTarefa.CANCELADA;
     }
+
+    public void finalizar() {
+        if (this.status == StatusTarefa.CANCELADA) {
+            throw new OperacaoInvalidaException("Nao e possivel finalizar tarefa cancelada");
+        }
+        if (this.status == StatusTarefa.FINALIZADA) {
+            throw new OperacaoInvalidaException("Tarefa ja esta finalizada");
+        }
+        this.status = StatusTarefa.FINALIZADA;
+    }
 }
