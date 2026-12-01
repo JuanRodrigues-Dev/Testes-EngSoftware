@@ -32,6 +32,12 @@ public class TarefaService {
         return repository.save(tarefa);
     }
 
+    public Tarefa cancelar(Long id) {
+        Tarefa tarefa = buscarPorId(id);
+        tarefa.cancelar();
+        return repository.save(tarefa);
+    }
+
     public Tarefa buscarPorId(Long id) {
         if (id == null) {
             throw new TarefaInvalidaException("Id da tarefa e obrigatorio");

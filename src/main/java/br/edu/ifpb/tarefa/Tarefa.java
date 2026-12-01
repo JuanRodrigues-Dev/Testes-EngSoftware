@@ -82,4 +82,14 @@ public class Tarefa {
         }
         this.prioridade = true;
     }
+
+    public void cancelar() {
+        if (this.status == StatusTarefa.FINALIZADA) {
+            throw new OperacaoInvalidaException("Nao e possivel cancelar tarefa ja finalizada");
+        }
+        if (this.status == StatusTarefa.CANCELADA) {
+            throw new OperacaoInvalidaException("Tarefa ja esta cancelada");
+        }
+        this.status = StatusTarefa.CANCELADA;
+    }
 }
