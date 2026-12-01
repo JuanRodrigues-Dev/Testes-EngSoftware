@@ -20,11 +20,11 @@ public class TarefaWebController {
     @GetMapping("/")
     public String index(Model model) {
         model.addAttribute("tarefas", service.listarTodas());
-        return "index";
+        return "tarefas";
     }
 
     @PostMapping("/tarefas")
-    public String cadastrar(@RequestParam String titulo,
+    public String cadastrar(@RequestParam(defaultValue = "") String titulo,
                             @RequestParam(required = false) String descricao,
                             RedirectAttributes redirectAttributes) {
         try {
