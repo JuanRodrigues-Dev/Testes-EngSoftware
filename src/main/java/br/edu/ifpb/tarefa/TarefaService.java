@@ -55,4 +55,8 @@ public class TarefaService {
     public List<Tarefa> listarTodas() {
         return repository.findAll();
     }
+
+    public List<Tarefa> listarFinalizadas() {
+        return repository.findByStatus(StatusTarefa.FINALIZADA);
+    }
 }
