@@ -125,4 +125,68 @@ public class TarefaWebPlaywrightE2ETest {
 
         assertTrue(erro.contains("Titulo da tarefa e obrigatorio"));
     }
+
+    @Test
+    public void deveListarTodasAsTarefasExistentesPelaInterfaceWeb() {
+        page.navigate("http://localhost:" + port + "/");
+        page.locator("[data-cy=titulo-input]").fill("Primeira tarefa");
+        page.locator("[data-cy=descricao-input]").fill("Descricao 1");
+        page.locator("[data-cy=cadastrar-btn]").click();
+
+        page.locator("[data-cy=titulo-input]").fill("Segunda tarefa");
+        page.locator("[data-cy=descricao-input]").fill("Descricao 2");
+        page.locator("[data-cy=cadastrar-btn]").click();
+
+        page.locator("[data-cy=listar-todas-link]").click();
+
+        assertEquals(2, page.locator("#tarefa-list tr").count());
+    }
+
+    @Test
+    public void deveListarApenasTarefasFinalizadasPelaInterfaceWeb() {
+        page.navigate("http://localhost:" + port + "/");
+        page.locator("[data-cy=titulo-input]").fill("Tarefa concluida");
+        page.locator("[data-cy=descricao-input]").fill("Ja finalizada");
+        page.locator("[data-cy=cadastrar-btn]").click();
+
+        page.locator("[data-cy=titulo-input]").fill("Tarefa pendente");
+        page.locator("[data-cy=descricao-input]").fill("Ainda em aberto");
+        page.locator("[data-cy=cadastrar-btn]").click();
+
+        page.locator("[data-cy=finalizar-btn]").first().click();
+        page.locator("[data-cy=listar-finalizadas-link]").click();
+
+        assertEquals(1, page.locator("#tarefa-list tr").count());
+        assertEquals("Tarefa concluida", page.locator(".tarefa-titulo").first().textContent());
+        assertEquals("FINALIZADA", page.locator(".tarefa-status").first().textContent());
+    }
+
+    @Test
+    public void devePesquisarTarefasPorAtributosPelaInterfaceWeb() {
+        page.navigate("http://localhost:" + port + "/");
+        page.locator("[data-cy=titulo-input]").fill("Estudar Testes E2E");
+        page.locator("[data-cy=descricao-input]").fill("Usar Playwright no projeto");
+        page.locator("[data-cy=cadastrar-btn]").click();
+        page.locator("[data-cy=prioridade-btn]").first().click();
+
+        page.locator("[data-cy=titulo-input]").fill("Escrever relatorio");
+        page.locator("[data-cy=descricao-input]").fill("Descrever dificuldades");
+        page.locator("[data-cy=cadastrar-btn]").click();
+
+        page.locator("[data-cy=pesquisa-titulo-input]").fill("Playwright");
+        page.locator("[data-cy=pesquisar-btn]").click();
+        assertEquals(0, page.locator("#tarefa-list tr").count());
+
+        page.locator("[data-cy=pesquisa-titulo-input]").fill("Testes");
+        page.locator("[data-cy=pesquisa-descricao-input]").fill("Playwright");
+        page.locator("[data-cy=pesquisa-prioridade-select]").selectOption("true");
+        page.locator("[data-cy=pesquisa-status-select]").selectOption("PENDENTE");
+        page.locator("[data-cy=pesquisar-btn]").click();
+
+        assertEquals(1, page.locator("#tarefa-list tr").count());
+        assertEquals("Estudar Testes E2E", page.locator(".tarefa-titulo").first().textContent());
+
+        page.locator("[data-cy=limpar-pesquisa-link]").click();
+        assertEquals(2, page.locator("#tarefa-list tr").count());
+    }
 }
