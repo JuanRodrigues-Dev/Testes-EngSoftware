@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,5 +40,21 @@ public class TarefaRepositoryIntegrationTest {
 
         assertTrue(encontrada.isPrioridade());
         assertEquals(StatusTarefa.FINALIZADA, encontrada.getStatus());
+    }
+
+    @Test
+    public void deveBuscarApenasTarefasPorStatusFinalizadaNoBanco() {
+        Tarefa pendente = new Tarefa("Tarefa pendente", "Ainda aberta");
+        Tarefa finalizada = new Tarefa("Tarefa concluida", "Ja entregue");
+        finalizada.finalizar();
+        Tarefa cancelada = new Tarefa("Tarefa cancelada", "Descartada");
+        cancelada.cancelar();
+
+        repository.saveAll(List.of(pendente, finalizada, cancelada));
+
+        List<Tarefa> finalizadas = repository.findByStatus(StatusTarefa.FINALIZADA);
+
+        assertEquals(1, finalizadas.size());
+        assertEquals("Tarefa concluida", finalizadas.get(0).getTitulo());
     }
 }
