@@ -62,6 +62,59 @@
             background-color: #c62828;
         }
 
+        .btn-pesquisar {
+            background-color: #455a64;
+        }
+
+        .navegacao {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .nav-link {
+            padding: 8px 14px;
+            border-radius: 4px;
+            text-decoration: none;
+            background-color: #e0e0e0;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .nav-link.ativo {
+            background-color: #1976d2;
+            color: white;
+            font-weight: bold;
+        }
+
+        .form-pesquisa {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            align-items: center;
+        }
+
+        .form-pesquisa input,
+        .form-pesquisa select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .link-limpar {
+            color: #555;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 8px 10px;
+        }
+
         .alerta {
             padding: 10px 14px;
             border-radius: 4px;
@@ -114,6 +167,33 @@
         <input id="titulo-input" data-cy="titulo-input" type="text" name="titulo" placeholder="Titulo da tarefa">
         <input id="descricao-input" data-cy="descricao-input" type="text" name="descricao" placeholder="Descricao da tarefa">
         <button id="cadastrar-btn" data-cy="cadastrar-btn" type="submit" class="btn btn-cadastrar">Cadastrar</button>
+    </form>
+
+    <div class="navegacao">
+        <a id="listar-todas-link" data-cy="listar-todas-link" th:href="@{/}"
+           class="nav-link" th:classappend="${modoAtivo == 'todas'} ? ' ativo' : ''">Todas as tarefas</a>
+        <a id="listar-finalizadas-link" data-cy="listar-finalizadas-link" th:href="@{/tarefas/finalizadas}"
+           class="nav-link" th:classappend="${modoAtivo == 'finalizadas'} ? ' ativo' : ''">Tarefas finalizadas</a>
+    </div>
+
+    <form class="form-pesquisa" th:action="@{/tarefas/pesquisar}" method="get">
+        <input id="pesquisa-titulo-input" data-cy="pesquisa-titulo-input" type="text" name="titulo"
+               placeholder="Pesquisar por titulo" th:value="${tituloFiltro}">
+        <input id="pesquisa-descricao-input" data-cy="pesquisa-descricao-input" type="text" name="descricao"
+               placeholder="Pesquisar por descricao" th:value="${descricaoFiltro}">
+        <select id="pesquisa-prioridade-select" data-cy="pesquisa-prioridade-select" name="prioridade">
+            <option value="" th:selected="${prioridadeFiltro == null or prioridadeFiltro == ''}">Prioridade: Todas</option>
+            <option value="true" th:selected="${prioridadeFiltro == 'true'}">Alta</option>
+            <option value="false" th:selected="${prioridadeFiltro == 'false'}">Normal</option>
+        </select>
+        <select id="pesquisa-status-select" data-cy="pesquisa-status-select" name="status">
+            <option value="" th:selected="${statusFiltro == null or statusFiltro == ''}">Status: Todos</option>
+            <option value="PENDENTE" th:selected="${statusFiltro == 'PENDENTE'}">PENDENTE</option>
+            <option value="FINALIZADA" th:selected="${statusFiltro == 'FINALIZADA'}">FINALIZADA</option>
+            <option value="CANCELADA" th:selected="${statusFiltro == 'CANCELADA'}">CANCELADA</option>
+        </select>
+        <button id="pesquisar-btn" data-cy="pesquisar-btn" type="submit" class="btn btn-pesquisar">Pesquisar</button>
+        <a id="limpar-pesquisa-link" data-cy="limpar-pesquisa-link" th:href="@{/}" class="link-limpar">Limpar</a>
     </form>
 
     <table>
