@@ -3,6 +3,8 @@ package br.edu.ifpb.tarefa;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 @Service
 public class TarefaService {
@@ -58,5 +60,19 @@ public class TarefaService {
 
     public List<Tarefa> listarFinalizadas() {
         return repository.findByStatus(StatusTarefa.FINALIZADA);
+    }
+
+    public List<Tarefa> pesquisar(String titulo, String descricao, Boolean prioridade, StatusTarefa status) {
+        String termoTitulo = titulo != null ? titulo.trim().toLowerCase(Locale.ROOT) : "";
+        String termoDescricao = descricao != null ? descricao.trim().toLowerCase(Locale.ROOT) : "";
+
+        return repository.findAll().stream()
+                .filter(tarefa -> termoTitulo.isEmpty() ||
+                        (tarefa.getTitulo() != null && tarefa.getTitulo().toLowerCase(Locale.ROOT).contains(termoTitulo)))
+                .filter(tarefa -> termoDescricao.isEmpty() ||
+                        (tarefa.getDescricao() != null && tarefa.getDescricao().toLowerCase(Locale.ROOT).contains(termoDescricao)))
+                .filter(tarefa -> prioridade == null || tarefa.isPrioridade() == prioridade)
+                .filter(tarefa -> status == null || tarefa.getStatus() == status)
+                .collect(Collectors.toList());
     }
 }
