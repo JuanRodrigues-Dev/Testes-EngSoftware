@@ -4,7 +4,7 @@
 **Curso:** Tecnologia em Análise e Desenvolvimento de Sistemas  
 **Disciplina:** Laboratório de Engenharia de Software  
 **Professor:** Ricardo de Sousa Job  
-**Equipe:** *(Inserir nomes dos integrantes)*
+**Equipe:** *João Victor Batista de Abrantes e Juan Rodrigues Gomes*
 
 ---
 
